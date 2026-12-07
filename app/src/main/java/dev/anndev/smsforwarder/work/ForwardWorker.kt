@@ -49,7 +49,7 @@ class ForwardWorker(context: Context, params: WorkerParameters) : CoroutineWorke
         }
         // Caller ID is shown in the app even when nothing can be delivered.
         Graph.log.update(logId) {
-            it.copy(displayName = info.displayName, details = info.details, warnings = warnings)
+            it.copy(displayName = info.displayName, details = info.details, warnings = warnings, spam = info.spam)
         }
 
         val url = settings.webhookUrl

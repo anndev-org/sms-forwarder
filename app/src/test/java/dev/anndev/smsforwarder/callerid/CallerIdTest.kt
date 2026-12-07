@@ -34,6 +34,12 @@ class CallerIdTest {
         assertEquals("name:google", s.key)
     }
 
+    @Test fun labelKeysDisplayFormatted() {
+        assertEquals("+972 50-234-5678", PhoneNumbers.displayForKey("+972502345678", "0502345678"))
+        assertEquals("Google", PhoneNumbers.displayForKey("name:google", "Google"))
+        assertEquals("8200", PhoneNumbers.displayForKey("short:8200", "8200"))
+    }
+
     @Test fun shortCode() = assertTrue(PhoneNumbers.classify("8200", il) is Sender.ShortCode)
 
     @Test fun hidden() = assertEquals(Sender.Hidden, PhoneNumbers.classify("", il))

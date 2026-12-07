@@ -81,7 +81,8 @@ private fun EntryCard(e: ActivityLog.Entry, onClick: () -> Unit) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(
                     when {
-                        e.blocked -> "🚫"
+                        // The warning check covers entries logged before the spam flag existed.
+                        e.blocked || e.spam || "On your spam list" in e.warnings -> "🚫"
                         e.kind == ActivityLog.Kind.CALL -> "📞"
                         e.isCode -> "🔐"
                         else -> "📩"

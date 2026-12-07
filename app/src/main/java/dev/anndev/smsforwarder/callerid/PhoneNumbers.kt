@@ -103,6 +103,16 @@ object PhoneNumbers {
     /** Label-store key for user input or a sender address. */
     fun keyFor(raw: String, defaultRegion: String): String = classify(raw, defaultRegion).key
 
+    /**
+     * How to show a stored label's sender: numbers in international format ("+972 50-234-5678"),
+     * everything else as the user typed it ([fallback]).
+     */
+    fun displayForKey(key: String, fallback: String): String {
+        if (!key.startsWith("+")) return fallback
+        return runCatching { util.format(util.parse(key, "ZZ"), PhoneNumberFormat.INTERNATIONAL) }
+            .getOrDefault(fallback)
+    }
+
     fun countryName(regionCode: String?, locale: Locale = Locale.ENGLISH): String? =
         regionCode?.let { Locale.Builder().setRegion(it).build().getDisplayCountry(locale) }?.ifBlank { null }
 

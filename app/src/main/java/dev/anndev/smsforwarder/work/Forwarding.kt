@@ -35,6 +35,7 @@ object Forwarding {
                 sim = sim,
                 status = ActivityLog.Status.QUEUED,
                 isCode = otp != null,
+                spam = isSpam(context, sender),
             ),
         )
         enqueue(
@@ -70,6 +71,7 @@ object Forwarding {
                 sim = sim,
                 status = ActivityLog.Status.QUEUED,
                 blocked = blocked,
+                spam = isSpam(context, number),
             ),
         )
         enqueue(
@@ -114,6 +116,9 @@ object Forwarding {
         val s = PhoneNumbers.classify(sender, SimInfo.region(context))
         return Graph.labels.get(s.key)?.label?.ifBlank { null } ?: sender.ifBlank { "Private number" }
     }
+
+    private fun isSpam(context: Context, sender: String): Boolean =
+        Graph.labels.get(PhoneNumbers.classify(sender, SimInfo.region(context)).key)?.spam == true
 
     private val networkConstraint =
         Constraints.Builder().setRequiredNetworkType(NetworkType.CONNECTED).build()

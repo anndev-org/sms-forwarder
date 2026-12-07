@@ -31,6 +31,8 @@ class ActivityLog(dir: File) {
         val isCode: Boolean = false,
         val discordMessageId: String? = null,
         val blocked: Boolean = false,
+        /** Sender is on the user's spam list (at the time of the event). */
+        val spam: Boolean = false,
     )
 
     private val file = JsonFile(dir, "activity.json")
@@ -91,7 +93,7 @@ class ActivityLog(dir: File) {
             .put("displayName", displayName).put("details", details).put("preview", preview)
             .put("sim", sim).put("status", status.name).put("statusNote", statusNote)
             .put("warnings", JSONArray(warnings)).put("isCode", isCode)
-            .put("discordMessageId", discordMessageId).put("blocked", blocked)
+            .put("discordMessageId", discordMessageId).put("blocked", blocked).put("spam", spam)
 
         private fun JSONObject.toEntry() = Entry(
             id = getString("id"),
@@ -108,6 +110,7 @@ class ActivityLog(dir: File) {
             isCode = optBoolean("isCode"),
             discordMessageId = optStringOrNull("discordMessageId"),
             blocked = optBoolean("blocked"),
+            spam = optBoolean("spam"),
         )
 
         private fun JSONObject.optStringOrNull(key: String): String? =

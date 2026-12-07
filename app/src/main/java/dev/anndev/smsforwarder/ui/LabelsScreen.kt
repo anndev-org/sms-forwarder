@@ -63,9 +63,10 @@ fun LabelsScreen(modifier: Modifier = Modifier) {
                 items(labels, key = { it.key }) { l ->
                     Card(Modifier.fillMaxWidth().clickable { editing = l }) {
                         Row(Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
+                            val sender = PhoneNumbers.displayForKey(l.key, l.display)
                             Column(Modifier.weight(1f)) {
-                                Text(l.label.ifBlank { l.display }, style = MaterialTheme.typography.titleMedium)
-                                Text(l.display, style = MaterialTheme.typography.bodySmall)
+                                Text(l.label.ifBlank { sender }, style = MaterialTheme.typography.titleMedium)
+                                Text(sender, style = MaterialTheme.typography.bodySmall)
                             }
                             if (l.spam) {
                                 AssistChip(
@@ -107,7 +108,13 @@ fun LabelDialog(
     val region = remember { SimInfo.region(ctx) }
     val current = existing ?: initialSender?.let { Graph.labels.get(PhoneNumbers.keyFor(it, region)) }
 
-    var sender by remember { mutableStateOf(current?.display ?: initialSender.orEmpty()) }
+    var sender by remember {
+        mutableStateOf(
+            current?.let { PhoneNumbers.displayForKey(it.key, it.display) }
+                ?: initialSender?.let { PhoneNumbers.displayForKey(PhoneNumbers.keyFor(it, region), it) }
+                ?: "",
+        )
+    }
     var name by remember { mutableStateOf(current?.label.orEmpty()) }
     var spam by remember { mutableStateOf(current?.spam ?: false) }
     val senderLocked = current != null || initialSender != null
