@@ -30,12 +30,6 @@ class ForwardWorker(context: Context, params: WorkerParameters) : CoroutineWorke
         val blocked = inputData.getBoolean(KEY_BLOCKED, false)
 
         val settings = Graph.settings
-        val url = settings.webhookUrl
-        if (DiscordWebhook.normalize(url) == null) {
-            Graph.log.update(logId) { it.copy(status = Status.SKIPPED, statusNote = "No Discord webhook set up") }
-            return@withContext Result.failure()
-        }
-
         val region = SimInfo.region(applicationContext)
         val info = Graph.identifier.identify(sender, region)
         val otp = if (kind == Kind.SMS) OtpDetector.find(body) else null
@@ -53,8 +47,15 @@ class ForwardWorker(context: Context, params: WorkerParameters) : CoroutineWorke
             Kind.SMS -> MessageFormatter.sms(info, body, sim, otp, deleteAfter, warnings, time)
             Kind.CALL -> MessageFormatter.call(info, sim, verification, blocked, warnings, time)
         }
+        // Caller ID is shown in the app even when nothing can be delivered.
         Graph.log.update(logId) {
             it.copy(displayName = info.displayName, details = info.details, warnings = warnings)
+        }
+
+        val url = settings.webhookUrl
+        if (DiscordWebhook.normalize(url) == null) {
+            Graph.log.update(logId) { it.copy(status = Status.SKIPPED, statusNote = "No Discord webhook set up") }
+            return@withContext Result.failure()
         }
 
         val webhook = DiscordWebhook(Graph.http, url)
